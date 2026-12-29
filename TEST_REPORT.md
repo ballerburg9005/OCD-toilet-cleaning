@@ -6,6 +6,8 @@ Server test environment: ARM64 Linux, private Xvfb display, Mesa llvmpipe Vulkan
 
 - Original room imported: eight original mesh objects plus separated original cover.
 - GDScript parser: passed for gameplay and test scripts.
+- Content validation: 32 event rules, 12 catalog items, 3 reachable maps, 7 object interactions, 1 rune puzzle, 1 flush ritual.
+- Realm preview: all three realms rendered under Vulkan Mobile with original procedural environment shaders and microscope lens.
 - Progression integration test: 28/28 checks (includes actual ray-hit defeat, all three realm transitions and a philosophical choice).
 - Compute GLSL compiled to SPIR-V and passed `spirv-val`.
 - GPU runtime smoke: Vulkan Mobile renderer, full imported bathroom, successful PBF dispatch and fluid-derived surface images before/after flush.

@@ -29,6 +29,8 @@ var stain_textures: Dictionary={}
 var bowl: PackedFloat32Array
 var tool_id := "cloth"
 var uv_on := false
+var uv_spot: SpotLight3D
+var uv_wand: Node3D
 var hints := false
 var gnome_hole: Node3D
 var gnome_figure: Node3D
@@ -93,6 +95,7 @@ func _ready() -> void:
     if not "--new-game" in OS.get_cmdline_user_args(): state.load_save()
     _apply_upgrades()
     _make_handheld()
+    _make_uv_lamp()
     scene_ready=true
     _begin_day()
     Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
@@ -354,7 +357,7 @@ func _target() -> int:
     var closest:=52.0 if tool_id=="precision" else (75.0 if tool_id=="brush" else 95.0)
     var result:=-1
     for st in state.stains:
-        if st["remaining"]<=0.0 or (st["kind"]=="trace" and not uv_on): continue
+        if st["remaining"]<=0.0 or (st["kind"]=="trace" and (not uv_on or not stain_nodes[st["id"]].visible)): continue
         var pos:Vector3=st["position"]
         if not lid_open and pos.x< -0.07 and pos.z> -1.38 and pos.z< -0.83 and pos.y< -0.98:continue
         if player.camera.is_position_behind(pos): continue
@@ -392,15 +395,31 @@ func _scrub(id: int,delta: float) -> void:
         handheld.position.y=-0.20+0.022*sin(Time.get_ticks_msec()*0.03)
         handheld.rotation.z=-0.22+0.1*sin(Time.get_ticks_msec()*0.025)
 
+func _make_uv_lamp() -> void:
+    uv_spot=SpotLight3D.new();uv_spot.position=Vector3(-0.15,-0.10,-0.04);uv_spot.light_color=UV_COLOR;uv_spot.light_energy=2.8;uv_spot.spot_range=2.5;uv_spot.spot_angle=32;player.camera.add_child(uv_spot);uv_spot.hide()
+    uv_wand=Node3D.new();player.camera.add_child(uv_wand);uv_wand.position=Vector3(-0.23,-0.20,-0.42);uv_wand.rotation.z=0.15
+    _prop_box(uv_wand,Vector3.ZERO,Vector3(0.055,0.065,0.23),Color("#32284b"))
+    _prop_box(uv_wand,Vector3(0,0,-0.122),Vector3(0.065,0.075,0.017),UV_COLOR,true)
+    uv_wand.hide()
+
+func _trace_scan() -> void:
+    if realm!=null or player==null:return
+    for st in state.stains:
+        if st["kind"]!="trace" or not stain_nodes.has(st["id"]):continue
+        var node:MeshInstance3D=stain_nodes[st["id"]]
+        var direction:Vector3=st["position"]-player.camera.global_position
+        var illuminated:bool=direction.length()<2.5 and direction.normalized().dot(-player.camera.global_basis.z)>0.80
+        node.visible=uv_on and st["remaining"]>0.0 and illuminated
+
 func _set_uv(enable: bool) -> void:
     uv_on=enable and state.has("uv")
-    for st in state.stains:
-        if st["kind"]=="trace" and stain_nodes.has(st["id"]):
-            var node:MeshInstance3D=stain_nodes[st["id"]]
-            node.visible=uv_on and st["remaining"]>0.0
+    if uv_spot!=null:uv_spot.visible=uv_on and realm==null
+    if uv_wand!=null:uv_wand.visible=uv_on and realm==null
     for l in room_lights:
-        l.light_color=Color("#9277f0") if uv_on else Color("#fff1da")
-    if uv_on: _toast("Violet Verdict: concealed traces now visible.")
+        l.light_color=Color("#c8b9db") if uv_on else Color("#fff1da")
+        l.light_energy=0.25 if uv_on else 0.82
+    _trace_scan()
+    if uv_on:_toast("Violet Verdict: sweep its beam across the room.")
 
 func _event(name: String,context: Dictionary={}) -> void:
     _execute_actions(story.actions(name,state,context))
@@ -527,7 +546,7 @@ func _action(id: String) -> void:
             var actions:Array=choice_options[choice].get("actions",[])
             hud.close_modal();modal_kind="";player.enabled=true
             if realm!=null:realm.set_process(true)
-            _execute_actions(actions)
+            _execute_actions(actions);state.save()
         return
     if id.begins_with("buy:"):
         var item:=id.trim_prefix("buy:")
@@ -586,7 +605,9 @@ func _enter_realm(kind: String) -> void:
     seated=false;player.seated=false
     room_position=player.global_position;room_rotation=player.rotation.y;room_pitch=player.pitch
     room.hide();fluid.set_process(false)
+    if uv_spot!=null:uv_spot.hide();uv_wand.hide()
     realm=Realm.new();realm.position=Vector3(65,0,0);add_child(realm);realm.build(kind,player)
+    hud.set_realm_filter(realm.enemy_type)
     realm.won.connect(_realm_won);realm.died.connect(_realm_died);realm.message.connect(_toast)
     player.global_position=realm.spawn;player.velocity=Vector3.ZERO
     player.face(realm.spawn+Vector3(0,1.05,8));player.speed=3.8
@@ -598,7 +619,7 @@ func _realm_won(kind: String) -> void:
 
 func _realm_died(kind: String) -> void:
     # Non-graphic, surreal death tableau in the original bathroom.
-    realm.hide();room.show();player.global_position=Vector3(0.10,FLOOR+0.03,0.20);player.face(Vector3(0.0,-0.85,1.12))
+    realm.hide();room.show();hud.set_realm_filter("");player.global_position=Vector3(0.10,FLOOR+0.03,0.20);player.face(Vector3(0.0,-0.85,1.12))
     env.ambient_light_energy=0.12
     death_tableau=Node3D.new();death_tableau.position=Vector3(0.05,-0.78,1.20);room.add_child(death_tableau)
     _prop_sphere(death_tableau,Vector3(0.0,0.0,-0.44),Vector3(0.20,0.12,0.19),Color("#79828b"))
@@ -610,7 +631,7 @@ func _realm_died(kind: String) -> void:
 func _return_from_realm(won: bool) -> void:
     if realm==null:return
     var kind:String=realm.kind;realm.queue_free();realm=null
-    room.show();fluid.set_process(true)
+    room.show();fluid.set_process(true);hud.set_realm_filter("")
     if death_tableau!=null:death_tableau.queue_free();death_tableau=null
     for l in room_lights:l.light_energy=0.82
     _set_uv(uv_on)
@@ -636,6 +657,7 @@ func _refresh_hud() -> void:
     elif state.has("microscope") and state.micro_count>0:objective="M: enter specimen. U toggles the Violet Verdict."
     elif state.has("uv"):objective="U: expose hidden traces. Microscope available in catalogue."
     if state.flagged("stellar_code"):objective="T: sit. F, Shift+F, F opens the stellar cistern."
+    _trace_scan()
     hud.update_house(state,objective,str(fluid.notice))
     hud.tool.text=str(state.item(tool_id).get("name",tool_id)).to_upper()+("   /  UV ACTIVE" if uv_on else "")
     var target:=_target()

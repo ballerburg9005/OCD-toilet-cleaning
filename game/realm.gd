@@ -7,6 +7,8 @@ signal message(text: String)
 var kind := "gnome"
 var enemy_type := "gnome"
 var ceiling := true
+var architectural_materials: Dictionary={}
+const SURFACE_SHADER=preload("res://game/realm_surface.gdshader")
 var health := 100
 var enemies: Array = []
 var map: Array[String] = []
@@ -64,9 +66,18 @@ func _mat(c: Color,emissive := false) -> StandardMaterial3D:
         m.emission_enabled=true; m.emission=c; m.emission_energy_multiplier=1.6
     return m
 
+func _architecture(c:Color) -> ShaderMaterial:
+    var key:=c.to_html()
+    if architectural_materials.has(key):return architectural_materials[key]
+    var mat:=ShaderMaterial.new();mat.shader=SURFACE_SHADER
+    mat.set_shader_parameter("base_color",c);mat.set_shader_parameter("accent",glow)
+    mat.set_shader_parameter("theme",1 if enemy_type=="micro" else (2 if enemy_type=="stellar" else 0))
+    architectural_materials[key]=mat
+    return mat
+
 func _box(dim: Vector3,pos: Vector3,c: Color,solid: bool,emissive := false) -> MeshInstance3D:
     var mesh := MeshInstance3D.new(); var b := BoxMesh.new(); b.size=dim
-    mesh.mesh=b; mesh.material_override=_mat(c,emissive); mesh.position=pos; add_child(mesh)
+    mesh.mesh=b; mesh.material_override=_mat(c,emissive) if emissive else _architecture(c); mesh.position=pos; add_child(mesh)
     if solid:
         var body := StaticBody3D.new(); var col := CollisionShape3D.new(); var shape := BoxShape3D.new(); shape.size=dim; col.shape=shape
         mesh.add_child(body); body.add_child(col)

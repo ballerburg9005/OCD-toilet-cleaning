@@ -50,7 +50,7 @@ The `--dev` flag exposes shortcuts to all three excursions in the Escape menu. `
 - First-day tutorial, spatial stains, cloth/brush, working lid and GPU toilet water; allowance, husband satisfaction, marriage stability, neighbour impression, morale. Daily inspection pays money, advances the day, and generates a new mess.
 - Catalogue products, optical focus, self-care products, ceramic upgrade and increasingly precise scores.
 - The fictional Möbius Surface Agent causes a violet apparition, dropped viewpoint, wandering gnome, and a symbolic thermostat puzzle. Its instructions are entirely imaginary.
-- Drain Below: 3D raycast spell combat, pathfinding gnome bailiffs, philosophical branching dialogue, death tableau, Violet Verdict UV relic.
+- Drain Below: 3D raycast spell combat, pathfinding gnome bailiffs, philosophical branching dialogue, death tableau, Violet Verdict handheld UV relic with a directional beam.
 - Gnomes displace the actual imported objects at night. Rust and UV trace contamination appear; mirrors, soap, toothbrushes and neighbours acquire voices.
 - The Microscopic Republic: bacteria-themed arena, diplomatic conversations, six-decimal scores. Tapping the correct cistern rhythm while seated takes you to the third realm.
 - Cistern Event Horizon: worm aliens, stars, alien craft, celestial cleaning reward.
@@ -68,10 +68,12 @@ All narrative rules, catalog items, object locations, portal puzzles, dungeon ma
 
 ## Tests
 
+    python3 tools/validate_content.py
     godot --headless --path . --script res://tests/progression.gd -- --new-game
     godot --headless --path . --script res://tests/quality.gd
     godot --path . --script res://tests/gpu_probe.gd -- --new-game --fluid-balanced
     godot --path . --script res://tests/fluid_cycle.gd
+    godot --path . --script res://tests/realm_preview.gd
 
 The progression test uses a real imported room and exercises cleaning, purchase, portal puzzle, philosophical choice, ray-hit combat, relics, microscope, stellar ritual, death, and reward transitions. Use a disposable Godot user-data directory for tests because checkpoint writes are exercised. GPU tests require Vulkan and a display. The cycle test checks finite particles, actual drain, refill mass and dye exchange. Test GPU readback is not used in gameplay.
 

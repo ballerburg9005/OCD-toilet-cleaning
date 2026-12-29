@@ -8,6 +8,7 @@ var effect_player: AudioStreamPlayer
 var last_scrub:=0.0
 
 func _ready() -> void:
+    if DisplayServer.get_name()=="headless":return
     rng.seed=88231
     scrub_player=AudioStreamPlayer.new();scrub_player.volume_db=-17.0;add_child(scrub_player)
     flush_player=AudioStreamPlayer3D.new();flush_player.position=Vector3(-0.41,-1.10,-1.10);flush_player.volume_db=-8.0;flush_player.max_distance=5.0;add_child(flush_player)
@@ -45,14 +46,21 @@ func _make(kind: String,length: float) -> AudioStreamWAV:
     return stream
 
 func flush(long: bool) -> void:
+    if flush_player==null:return
     flush_player.stream=effects["flush"];flush_player.pitch_scale=0.82 if long else 1.08;flush_player.play()
 
 func scrub(tool: String) -> void:
+    if scrub_player==null:return
     var now:=Time.get_ticks_msec()*0.001
     if now-last_scrub<0.20:return
     last_scrub=now;scrub_player.stream=effects["brush" if tool in ["brush","precision"] else "cloth"]
     scrub_player.pitch_scale=rng.randf_range(0.9,1.1);scrub_player.play()
 
 func play_effect(key: String) -> void:
-    if effects.has(key):
+    if effect_player!=null and effects.has(key):
         effect_player.stream=effects[key];effect_player.play()
+
+func _exit_tree() -> void:
+    for node in [scrub_player,flush_player,effect_player]:
+        if node!=null:node.stop();node.stream=null
+    effects.clear()

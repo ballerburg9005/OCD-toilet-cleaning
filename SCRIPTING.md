@@ -1,6 +1,6 @@
 # Content scripting
 
-No Godot scene editing is required for most narrative expansions. All positions are in room-model world metres. JSON is parsed at project launch; edit and restart the game.
+No Godot scene editing is required for most narrative expansions. All positions are in room-model world metres. JSON is parsed at project launch; edit, run `python3 tools/validate_content.py` to check references and reachable maps, and restart the game.
 
 ## Files
 

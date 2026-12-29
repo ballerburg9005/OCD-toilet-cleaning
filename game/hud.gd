@@ -16,14 +16,19 @@ var tool: Label
 var hint: Label
 var toast: Label
 var fluid: Label
+var key_guide: Label
 var cross: Label
 var modal_open := false
+var lens: ColorRect
+var lens_mat: ShaderMaterial
 
 func _ready() -> void:
     root=Control.new()
     add_child(root)
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    lens=ColorRect.new();root.add_child(lens);lens.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);lens.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    lens_mat=ShaderMaterial.new();lens_mat.shader=preload("res://game/lens.gdshader");lens.material=lens_mat;lens.hide()
     var top_panel := _panel(Color(0.026,0.046,0.052,0.88))
     root.add_child(top_panel)
     top_panel.position=Vector2(24,22)
@@ -50,7 +55,7 @@ func _ready() -> void:
     var stack := VBoxContainer.new(); bottom.add_child(stack)
     tool=_label("01 / MICROFIBRE CLOTH",18,Color("#f0eee3")); stack.add_child(tool)
     hint=_label("",13,Color("#c1d9d4")); hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; hint.custom_minimum_size.x=365; stack.add_child(hint)
-    var keys := _label("WASD move  ·  C crouch  ·  RMB focus  ·  TAB catalogue  ·  R inspect",11,Color("#9ab6b4")); stack.add_child(keys)
+    key_guide = _label("WASD move  ·  C crouch  ·  RMB focus  ·  TAB catalogue  ·  R inspect",11,Color("#9ab6b4")); stack.add_child(key_guide)
 
     cross=_label("+",25,Color(1,1,1,0.9))
     root.add_child(cross)
@@ -90,7 +95,12 @@ func _label(t: String,font_size: int,color: Color) -> Label:
     var label := Label.new(); label.text=t; label.add_theme_font_size_override("font_size",font_size); label.add_theme_color_override("font_color",color); label.mouse_filter=Control.MOUSE_FILTER_IGNORE
     return label
 
+func set_realm_filter(kind: String) -> void:
+    lens.visible=kind!=""
+    lens_mat.set_shader_parameter("mode",1 if kind=="micro" else (2 if kind=="gnome" else (3 if kind=="stellar" else 0)))
+
 func update_house(state,objective_text: String, fluid_text: String) -> void:
+    key_guide.text="WASD move  ·  C crouch  ·  RMB focus  ·  TAB catalogue  ·  R inspect"
     status.text="DAY %02d   /   HOUSEHOLD AUDIT    €%d" % [state.day,state.wallet]
     score.text=state.score_text()
     bar.value=state.score()
@@ -99,6 +109,7 @@ func update_house(state,objective_text: String, fluid_text: String) -> void:
     fluid.text=fluid_text
 
 func update_realm(name: String,health: int,enemies: int,description: String) -> void:
+    key_guide.text="WASD move  ·  LMB cast  ·  E speak  ·  ESC pause"
     status.text=name.to_upper()+"  /  SANITY EXCURSION"
     score.text="%d HP" % health
     bar.value=health
