@@ -1,0 +1,107 @@
+[
+  {
+    "id": "cloth",
+    "name": "Microfibre cloth",
+    "price": 0,
+    "day": 1,
+    "desc": "All ordinary surface stains.",
+    "type": "tool",
+    "power": 1
+  },
+  {
+    "id": "brush",
+    "name": "Toilet brush",
+    "price": 0,
+    "day": 1,
+    "desc": "Ceramic, rust, the underside of judgment.",
+    "type": "tool",
+    "power": 1.6
+  },
+  {
+    "id": "agent",
+    "name": "Möbius Surface Agent",
+    "price": 30,
+    "day": 2,
+    "desc": "Fictional solvent. The other side is included.",
+    "type": "tool",
+    "power": 2.4
+  },
+  {
+    "id": "uv",
+    "name": "Violet Verdict",
+    "price": 0,
+    "day": 1,
+    "desc": "Gnome relic: reveals fluorescence and minute traces.",
+    "type": "relic"
+  },
+  {
+    "id": "precision",
+    "name": "Dental tribunal",
+    "price": 18,
+    "day": 3,
+    "desc": "Detail toothbrush for stubborn microscopic rim traces. Key 5.",
+    "type": "tool",
+    "power": 3.2
+  },
+  {
+    "id": "magnifier",
+    "name": "Grout monoscope",
+    "price": 15,
+    "day": 2,
+    "desc": "Upgraded optical focus for exact specks and grout.",
+    "type": "upgrade"
+  },
+  {
+    "id": "placebium",
+    "name": "Placebium sanitisation tablets",
+    "price": 16,
+    "day": 4,
+    "flag": "gnome_relic",
+    "desc": "Entirely fictional pharmaceutical-grade confidence. Improves morale.",
+    "type": "consumable",
+    "morale": 26
+  },
+  {
+    "id": "perfume",
+    "name": "Invisible guest perfume",
+    "price": 14,
+    "day": 2,
+    "desc": "The neighbour praises a bathroom they have never visited.",
+    "type": "consumable",
+    "morale": 5,
+    "neighbour": 12
+  },
+  {
+    "id": "microscope",
+    "name": "Municipal Microscope",
+    "price": 24,
+    "day": 3,
+    "flag": "gnome_relic",
+    "desc": "Enter the microscopic republic.",
+    "type": "tool"
+  },
+  {
+    "id": "cream",
+    "name": "Existential hand cream",
+    "price": 12,
+    "day": 1,
+    "desc": "Restores morale. Smells like a false sense of closure.",
+    "type": "consumable"
+  },
+  {
+    "id": "upgrade",
+    "name": "Ceramic premium membership",
+    "price": 45,
+    "day": 3,
+    "desc": "Fewer ordinary stains each morning.",
+    "type": "upgrade"
+  },
+  {
+    "id": "cosmic_polish",
+    "name": "Stellar polish",
+    "price": 0,
+    "day": 1,
+    "desc": "Alien cleaning spell. Removes any trace at enormous speed.",
+    "type": "relic"
+  }
+]

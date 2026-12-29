@@ -1,0 +1,57 @@
+{
+  "gnome": {
+    "title": "Drain Below",
+    "instruction": "Cleanse the three gnome bailiffs. LMB casts, WASD moves. E speaks to the realm.",
+    "color": "#4b254e",
+    "glow": "#da69ff",
+    "enemy": "gnome",
+    "ceiling": true,
+    "map": [
+      "#########",
+      "#P......#",
+      "#..##...#",
+      "#...B...#",
+      "#...#...#",
+      "#B....B.#",
+      "#.......#",
+      "#########"
+    ]
+  },
+  "micro": {
+    "title": "The Microscopic Republic",
+    "instruction": "Exorcise the bacterial parliament. Its motions are binding. E to negotiate.",
+    "color": "#10413e",
+    "glow": "#8cff79",
+    "enemy": "micro",
+    "ceiling": true,
+    "map": [
+      "#########",
+      "#P......#",
+      "#..B....#",
+      "#.......#",
+      "#.B...B.#",
+      "#.......#",
+      "#..B....#",
+      "#########"
+    ]
+  },
+  "stellar": {
+    "title": "Cistern Event Horizon",
+    "instruction": "The worm customs officials demand all traces of terrestrial dust. E speaks.",
+    "color": "#161d49",
+    "glow": "#6bdcff",
+    "enemy": "stellar",
+    "ceiling": false,
+    "map": [
+      "###########",
+      "#P........#",
+      "#..##.....#",
+      "#....B....#",
+      "#.........#",
+      "#.B...#...#",
+      "#.....#B..#",
+      "#.........#",
+      "###########"
+    ]
+  }
+}

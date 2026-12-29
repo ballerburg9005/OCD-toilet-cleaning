@@ -1,0 +1,26 @@
+{
+  "shrink": {
+    "title": "THE IMPOSSIBLE THERMOSTAT",
+    "prompt": "The napkin reads: HALF • NONE • ALL. Choose the three symbolic states. These are impossible imaginary controls.",
+    "symbols": [
+      {
+        "token": "HALF",
+        "label": "½    HALF"
+      },
+      {
+        "token": "NONE",
+        "label": "Ø    NONE"
+      },
+      {
+        "token": "ALL",
+        "label": "∞    ALL"
+      }
+    ],
+    "solution": [
+      "HALF",
+      "NONE",
+      "ALL"
+    ],
+    "realm": "gnome"
+  }
+}

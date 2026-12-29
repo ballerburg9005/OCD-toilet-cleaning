@@ -1,0 +1,218 @@
+#version 450
+// Position-based incompressible fluid. Seven GPU passes; no particle readback.
+// All coordinates are meters in the original imported bathroom's coordinate space.
+layout(local_size_x=128, local_size_y=1, local_size_z=1) in;
+struct Particle { vec4 p; vec4 v; vec4 q; };
+layout(set=0,binding=0,std430) buffer Particles { Particle part[]; };
+layout(set=0,binding=1,std430) buffer Heads { int head[]; };
+layout(set=0,binding=2,std430) buffer Links { int link[]; };
+layout(set=0,binding=3,std430) buffer Corrections { vec4 correction[]; };
+layout(set=0,binding=4,std430) readonly buffer Ceramic { float ceramic[]; };
+layout(set=0,binding=5,std430) buffer Splat { ivec4 splat[]; };
+layout(set=0,binding=6,rgba32f) uniform writeonly image2D surface;
+layout(set=0,binding=7,rgba32f) uniform writeonly image2D droplets;
+layout(push_constant,std430) uniform Params {
+    ivec4 counts;       // phase, particles, cells, surface dimension
+    ivec4 grid;         // grid dimensions xyz
+    vec4 physics;       // dt, spacing, flush age (-1 = idle), clock
+    vec4 brush;         // brush world position xyz, force strength
+    vec4 controls;      // flush intensity, reserved
+} pc;
+const vec3 lo=vec3(-0.75,-1.55,-1.378);
+const vec3 hi=vec3(-0.055,-0.87,-0.835);
+const int B=192;
+const vec2 drain=vec2(-0.455,-1.105);
+const float REST=6.439536;
+float h(){return pc.physics.y*2.15;}
+float floor_at(vec2 xz){
+    vec2 g=clamp((xz-lo.xz)/(hi.xz-lo.xz)*float(B)-0.5,vec2(0),vec2(B-1));
+    ivec2 i=ivec2(g),j=min(i+1,ivec2(B-1)); vec2 f=fract(g);
+    return mix(mix(ceramic[i.y*B+i.x],ceramic[i.y*B+j.x],f.x),
+               mix(ceramic[j.y*B+i.x],ceramic[j.y*B+j.x],f.x),f.y);
+}
+vec3 collide(vec3 p){
+    float r=pc.physics.y*0.46;
+    p=clamp(p,lo+vec3(r),hi-vec3(r));
+    // Forbid passage through the sampled bowl surface. Use its gradient to
+    // displace penetrating particles along ceramic normals, not just upward.
+    float b=floor_at(p.xz)+r;
+    if(p.y<b){
+        float e=0.004;
+        vec2 g=vec2(floor_at(p.xz+vec2(e,0))-floor_at(p.xz-vec2(e,0)),
+                    floor_at(p.xz+vec2(0,e))-floor_at(p.xz-vec2(0,e)))/(2.0*e);
+        vec3 n=normalize(vec3(-g.x,1,-g.y));
+        p+=n*min((b-p.y)/max(n.y,0.2),0.04);
+        p=clamp(p,lo+vec3(r),hi-vec3(r));
+        p.y=max(p.y,floor_at(p.xz)+r);
+    }
+    return p;
+}
+ivec3 cell(vec3 p){return clamp(ivec3(floor((p-lo)/h())),ivec3(0),pc.grid.xyz-1);}
+int key(ivec3 c){return c.x+pc.grid.x*(c.y+pc.grid.y*c.z);}
+bool valid(ivec3 c){return all(greaterThanEqual(c,ivec3(0)))&&all(lessThan(c,pc.grid.xyz));}
+float kernel(vec3 d){float v=max(0.0,1.0-dot(d,d)/(h()*h()));return v*v*v;}
+vec3 grad(vec3 d){float v=max(0.0,1.0-dot(d,d)/(h()*h()));return -6.0*d*v*v/(h()*h()*REST);}
+uint hash(uint x){x^=x>>16; x*=0x7feb352du; x^=x>>15; x*=0x846ca68bu; return x^(x>>16);}
+float rand(uint x){return float(hash(x)&0xffffffu)/16777216.0;}
+void main(){
+    uint id=gl_GlobalInvocationID.x;
+    int phase=pc.counts.x;
+    float dt=pc.physics.x, flush=pc.physics.z, t=pc.physics.w;
+    if(phase==1){
+        if(id<uint(pc.counts.z))head[id]=-1;
+        return;
+    }
+    if(phase==7){
+        if(id<uint(pc.counts.w*pc.counts.w))splat[id]=ivec4(0);
+        return;
+    }
+    if(phase==9){
+        int n=pc.counts.w;
+        if(id>=uint(n*n))return;
+        ivec2 p=ivec2(int(id)%n,int(id)/n);
+        float y=0, weight=0, sp=0, covered=0, dye=0;
+        for(int z=-2;z<=2;z++)for(int x=-2;x<=2;x++){
+            ivec2 c=clamp(p+ivec2(x,z),ivec2(0),ivec2(n-1));
+            ivec4 v=splat[c.y*n+c.x];
+            if(v.x>0){
+                float w=exp(-0.4*float(x*x+z*z));
+                y+=(float(v.x)*0.000001-2.0)*w; weight+=w;
+                sp=max(sp,float(v.y)*0.001); dye+=float(v.z)*0.001*w; covered+=1.0;
+            }
+        }
+        float floor_y=floor_at(mix(lo.xz,hi.xz,(vec2(p)+0.5)/float(n)));
+        float height=weight>0.0?y/weight:floor_y;
+        float coverage=splat[id].x>0?1.0:clamp(covered/12.0,0.0,1.0)*0.7;
+        if(height<floor_y+0.002)coverage=0.0;
+        imageStore(surface,p,vec4(height,coverage,sp,dye/max(weight,0.001)));
+        return;
+    }
+    if(phase==11){
+        int n=pc.grid.w;
+        if(id>=uint(n*n))return;
+        vec4 output_particle=vec4(0.0);
+        if(id<uint(pc.counts.y) && part[id].p.w>0.5){
+            vec3 p=part[id].p.xyz;
+            if(p.y> -1.19)output_particle=vec4(p,clamp(length(part[id].v.xyz),0.05,2.0));
+        }
+        imageStore(droplets,ivec2(int(id)%n,int(id)/n),output_particle);
+        return;
+    }
+    if(id>=uint(pc.counts.y))return;
+    if(phase==0){
+        Particle p=part[id];
+        if(p.p.w<0.5){
+            if(flush<0.0 || flush>p.v.w){
+                float angle=6.2831853*rand(id*13u+uint(t*11.0));
+                vec2 ring=vec2(-0.403,-1.106)+vec2(cos(angle)*0.17,sin(angle)*0.135);
+                vec3 pos=vec3(ring.x,max(-1.11,floor_at(ring)+0.014),ring.y);
+                p.p=vec4(pos,1);p.q=vec4(pos,0);
+                p.v=vec4(-sin(angle)*0.7,-0.25,cos(angle)*0.7,0);
+            }else {part[id]=p;return;}
+        }
+        vec3 v=p.v.xyz+vec3(0,-9.81,0)*dt;
+        if(flush>=0.0 && flush<3.0){
+            vec2 d=p.p.xz-drain;
+            float r=max(length(d),0.025);
+            vec2 tanv=vec2(-d.y,d.x)/r;
+            float strength=pc.controls.x*smoothstep(0.0,0.22,flush)*(1.0-smoothstep(2.6,3.0,flush));
+            v.xz+=dt*(tanv*7.0-d/r*2.5)*strength;
+            v.y-=2.0*dt*strength;
+            if(flush>0.25 && r<0.075 && p.p.y<-1.40 && rand(id+uint(t*1000.0))<0.13){
+                p.p.w=0.0;p.v.w=2.4+rand(id*31u)*2.1;part[id]=p;return;
+            }
+        }
+        if(pc.brush.w>0.0){
+            vec3 diff=p.p.xyz-pc.brush.xyz;
+            float w=max(0.0,1.0-length(diff)/0.12);
+            v+=dt*w*pc.brush.w*(normalize(diff+vec3(0.0001,0.01,0.0001))*5.0+vec3(-diff.z,0,diff.x)*30.0);
+        }
+        v*=0.997;
+        if(length(v)>2.0)v=normalize(v)*2.0;
+        p.q=vec4(collide(p.p.xyz+v*dt),0);
+        p.v.xyz=v;part[id]=p;return;
+    }
+    if(part[id].p.w<0.5)return;
+    vec3 pos=part[id].q.xyz;
+    if(phase==2){
+        int k=key(cell(pos));link[id]=atomicExchange(head[k],int(id));return;
+    }
+    if(phase==3 || phase==4){
+        ivec3 cell0=cell(pos);
+        float density=1.0, sum=0.0;vec3 total=vec3(0),delta=vec3(0);
+        for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+            ivec3 c=cell0+ivec3(x,y,z); if(!valid(c))continue;
+            int j=head[key(c)],guard=0;
+            while(j>=0 && guard++<160){
+                if(j!=int(id)){
+                    vec3 d=pos-part[j].q.xyz;
+                    if(dot(d,d)<h()*h()){
+                        vec3 g=grad(d);
+                        if(phase==3){density+=kernel(d);sum+=dot(g,g);total+=g;}
+                        else{
+                            float sc=-0.0000015*pow(kernel(d)/0.70,4.0);
+                            delta+=(part[id].q.w+part[j].q.w+sc)*g;
+                        }
+                    }
+                }
+                j=link[j];
+            }
+        }
+        if(phase==3){
+            float c=max(density/REST-1.0,0.0);
+            part[id].q.w=-c/(sum+dot(total,total)+0.002/(h()*h()));
+        }else correction[id]=vec4(delta,0);
+        return;
+    }
+    if(phase==5){
+        vec3 d=correction[id].xyz;
+        if(length(d)>pc.physics.y*0.6)d=normalize(d)*pc.physics.y*0.6;
+        part[id].q.xyz=collide(pos+d);return;
+    }
+    if(phase==10){
+        // XSPH velocity smoothing and passive dye diffusion, both read-only
+        // neighbor passes. Corrections are applied separately to avoid races.
+        ivec3 cell0=cell(pos);
+        vec3 v0=(pos-part[id].p.xyz)/max(dt,0.0001);
+        vec3 avg=vec3(0); float dye=0, weight=0;
+        for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+            ivec3 c=cell0+ivec3(x,y,z); if(!valid(c))continue;
+            int j=head[key(c)],guard=0;
+            while(j>=0 && guard++<160){
+                float w=kernel(pos-part[j].q.xyz);
+                vec3 vj=(part[j].q.xyz-part[j].p.xyz)/max(dt,0.0001);
+                avg+=(vj-v0)*w; dye+=part[j].v.w*w; weight+=w;
+                j=link[j];
+            }
+        }
+        correction[id]=vec4(avg/max(weight,1.0)*0.08,mix(part[id].v.w,dye/max(weight,1.0),0.015));
+        return;
+    }
+    if(phase==6){
+        vec3 v=(pos-part[id].p.xyz)/max(dt,0.0001)+correction[id].xyz;
+        // Finalize constraints and damp high-frequency contact jitter.
+        if(length(v)>2.0)v=normalize(v)*2.0;
+        part[id].v=vec4(v*0.985,clamp(correction[id].w,0.0,1.0));
+        part[id].p.xyz=pos;return;
+    }
+    if(phase==8){
+        int n=pc.counts.w;
+        vec3 p=part[id].p.xyz;
+        if(p.y> -1.14)return; // airborne droplets use their own 3D renderer
+        vec2 uv=(p.xz-lo.xz)/(hi.xz-lo.xz);
+        vec2 center=uv*float(n)-0.5;
+        float radius=pc.physics.y*1.10;
+        vec2 rad=vec2(radius)/(hi.xz-lo.xz)*float(n);
+        ivec2 start=max(ivec2(floor(center-rad)),ivec2(0));
+        ivec2 end=min(ivec2(ceil(center+rad)),ivec2(n-1));
+        for(int z=start.y;z<=end.y;z++)for(int x=start.x;x<=end.x;x++){
+            vec2 d=(vec2(x,z)-center)/float(n)*(hi.xz-lo.xz);
+            float rr=radius*radius-dot(d,d);
+            if(rr<=0)continue;
+            int k=z*n+x;
+            atomicMax(splat[k].x,int((p.y+sqrt(rr)+2.0)*1000000.0));
+            atomicMax(splat[k].y,int(length(part[id].v.xyz)*1000.0));
+            atomicMax(splat[k].z,int(part[id].v.w*1000.0));
+        }
+    }
+}

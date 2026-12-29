@@ -1,0 +1,13 @@
+[
+  {
+    "id": "stellar_trip",
+    "requires": "stellar_code",
+    "seated": true,
+    "sequence": [
+      "S",
+      "L",
+      "S"
+    ],
+    "event": "stellar_code"
+  }
+]

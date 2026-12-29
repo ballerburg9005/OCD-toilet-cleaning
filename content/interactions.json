@@ -1,0 +1,79 @@
+[
+  {
+    "id": "flush",
+    "position": [
+      -0.8,
+      -0.1,
+      -1.1
+    ],
+    "action": "flush",
+    "label": "Flush panel"
+  },
+  {
+    "id": "lid",
+    "position": [
+      -0.41,
+      -0.99,
+      -1.105
+    ],
+    "action": "lid",
+    "label": "Toilet lid"
+  },
+  {
+    "id": "soap",
+    "position": [
+      0.82,
+      -0.42,
+      -1.18
+    ],
+    "action": "event",
+    "event": "object",
+    "label": "Soap dispenser"
+  },
+  {
+    "id": "mirror",
+    "position": [
+      0.86,
+      0.12,
+      -1.24
+    ],
+    "action": "event",
+    "event": "object",
+    "label": "Mirror glass"
+  },
+  {
+    "id": "toothbrush",
+    "position": [
+      0.8,
+      -0.39,
+      -1.277
+    ],
+    "action": "event",
+    "event": "object",
+    "label": "Toothbrush"
+  },
+  {
+    "id": "hole",
+    "position": [
+      -0.983,
+      -1.543,
+      0.34
+    ],
+    "action": "event",
+    "event": "hole",
+    "requires": "gnomes_seen",
+    "label": "Impossible mouse hole"
+  },
+  {
+    "id": "wall",
+    "position": [
+      -0.95,
+      0.14,
+      0.34
+    ],
+    "action": "event",
+    "event": "object",
+    "requires": "gnome_relic",
+    "label": "Neighbour wall"
+  }
+]

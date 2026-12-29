@@ -1,0 +1,8 @@
+/.godot/
+/assets/room/
+/build/
+/.tooling/
+*.tmp
+
+__pycache__/
+*.pyc

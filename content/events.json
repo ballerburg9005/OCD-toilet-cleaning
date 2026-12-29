@@ -1,0 +1,667 @@
+[
+  {
+    "id": "orientation",
+    "on": "start",
+    "once": true,
+    "actions": [
+      {
+        "op": "dialogue",
+        "speaker": "HOUSEHOLD QUALITY ASSURANCE",
+        "text": "Welcome to your first independent lavatory. There are no wrong answers, except every answer below 100%. Hold the left mouse button while looking at a stain. Use 1 for cloth, 2 for brush. F flushes the cistern. R summons an inspector."
+      }
+    ]
+  },
+  {
+    "id": "day_two",
+    "on": "morning",
+    "when": {
+      "day_gte": 2
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "dialogue",
+        "speaker": "THE CATALOGUE",
+        "text": "Dear valued domestic contractor: the new Möbius Surface Agent is now available. Its label says 'cleans both sides of the surface'. We have not located the other side."
+      }
+    ]
+  },
+  {
+    "id": "hallucination",
+    "on": "agent_used",
+    "once": true,
+    "actions": [
+      {
+        "op": "set_flag",
+        "key": "gnomes_seen"
+      },
+      {
+        "op": "haunt",
+        "duration": 8
+      },
+      {
+        "op": "spawn_gnome"
+      },
+      {
+        "op": "dialogue",
+        "speaker": "THE DRAIN",
+        "text": "A tiny figure in a red hat steps out of the grout, looks at your cloth with disgust, then disappears into an impossible hole."
+      },
+      {
+        "op": "dialogue",
+        "speaker": "NAPKIN / FOUND BEHIND THE TOILET",
+        "text": "To become small, ask the impossible thermostat for HALF, then NONE, then ALL. The symbols are not temperatures. The room must agree to forget your size. Return to the hole and press E."
+      }
+    ]
+  },
+  {
+    "id": "gnome_entry",
+    "on": "hole",
+    "when": {
+      "flag": "gnomes_seen",
+      "not_flag": "gnome_relic"
+    },
+    "actions": [
+      {
+        "op": "puzzle",
+        "id": "shrink"
+      }
+    ]
+  },
+  {
+    "id": "gnome_entry_repeat",
+    "on": "hole",
+    "when": {
+      "flag": "gnome_relic"
+    },
+    "actions": [
+      {
+        "op": "realm",
+        "id": "gnome"
+      }
+    ]
+  },
+  {
+    "id": "gnome_reward",
+    "on": "realm_won",
+    "when": {
+      "match": {
+        "realm": "gnome"
+      },
+      "not_flag": "gnome_relic"
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "set_flag",
+        "key": "gnome_relic"
+      },
+      {
+        "op": "grant",
+        "item": "uv"
+      },
+      {
+        "op": "funds",
+        "amount": 25
+      },
+      {
+        "op": "contamination",
+        "kind": "trace",
+        "count": 7
+      },
+      {
+        "op": "dialogue",
+        "speaker": "THE EXILED GNOME OF THE RIM",
+        "text": "A clean thing cannot know that it is clean. Only another thing can know. Who, then, examines the examiner? Take our Violet Verdict. It shows the stains left by judgment itself."
+      }
+    ]
+  },
+  {
+    "id": "gnome_repeat",
+    "on": "realm_won",
+    "when": {
+      "match": {
+        "realm": "gnome"
+      },
+      "flag": "gnome_relic"
+    },
+    "actions": [
+      {
+        "op": "funds",
+        "amount": 8
+      }
+    ]
+  },
+  {
+    "id": "night_sabotage",
+    "on": "morning",
+    "when": {
+      "flag": "gnome_relic"
+    },
+    "actions": [
+      {
+        "op": "shift_objects"
+      },
+      {
+        "op": "contamination",
+        "kind": "trace",
+        "count": 4
+      },
+      {
+        "op": "toast",
+        "text": "Night shift report: soap moved 2.4 cm. The gnomes deny all knowledge."
+      }
+    ]
+  },
+  {
+    "id": "face",
+    "on": "morning",
+    "when": {
+      "day_gte": 4,
+      "flag": "gnome_relic"
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "embody",
+        "target": "mirror"
+      },
+      {
+        "op": "dialogue",
+        "speaker": "MIRIAM / MIRROR GLASS",
+        "text": "I tried calling, but you were busy. I have decided to be the mirror. I am very proud of your work. Also: I can see the back of your head, which I consider a violation of the friendship."
+      }
+    ]
+  },
+  {
+    "id": "micro_tutorial",
+    "on": "purchase",
+    "when": {
+      "match": {
+        "item": "microscope"
+      }
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "contamination",
+        "kind": "micro",
+        "count": 6
+      },
+      {
+        "op": "dialogue",
+        "speaker": "CUSTOMER SUPPORT",
+        "text": "The microscope reveals a colony with its own local government. Debris removal is now a diplomatic incident. Press M to enter the specimen."
+      }
+    ]
+  },
+  {
+    "id": "micro_intrigue",
+    "on": "realm_won",
+    "when": {
+      "match": {
+        "realm": "micro"
+      },
+      "not_flag": "micro_won"
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "set_flag",
+        "key": "micro_won"
+      },
+      {
+        "op": "clear_micro"
+      },
+      {
+        "op": "funds",
+        "amount": 25
+      },
+      {
+        "op": "dialogue",
+        "speaker": "DISSIDENT BACTERIUM",
+        "text": "We spent 700 generations developing philosophy under your toilet seat. The final discovery: there is no such thing as a universal solvent. There is only an increasingly specific disgust."
+      },
+      {
+        "op": "set_flag",
+        "key": "stellar_code"
+      },
+      {
+        "op": "dialogue",
+        "speaker": "THE CISTERN / TELEPATHIC BROADCAST",
+        "text": "Sit on the throne using T. The stellar coordinates are SHORT, LONG, SHORT. F is short; hold Shift while pressing F for long. The room shall remain where it is. You will not."
+      }
+    ]
+  },
+  {
+    "id": "micro_repeat",
+    "on": "realm_won",
+    "when": {
+      "match": {
+        "realm": "micro"
+      },
+      "flag": "micro_won"
+    },
+    "actions": [
+      {
+        "op": "clear_micro"
+      }
+    ]
+  },
+  {
+    "id": "star_entry",
+    "on": "stellar_code",
+    "when": {
+      "flag": "stellar_code"
+    },
+    "actions": [
+      {
+        "op": "realm",
+        "id": "stellar"
+      }
+    ]
+  },
+  {
+    "id": "star_reward",
+    "on": "realm_won",
+    "when": {
+      "match": {
+        "realm": "stellar"
+      },
+      "not_flag": "stellar_won"
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "set_flag",
+        "key": "stellar_won"
+      },
+      {
+        "op": "grant",
+        "item": "cosmic_polish"
+      },
+      {
+        "op": "funds",
+        "amount": 100
+      },
+      {
+        "op": "dialogue",
+        "speaker": "THE HELIX / FOREIGN MINISTER OF WORM SPACE",
+        "text": "We have mapped the stellar basin. Every black hole is an unfinished toilet. Every star is a light left on by somebody who has forgotten to leave."
+      }
+    ]
+  },
+  {
+    "id": "very_clean",
+    "on": "inspection",
+    "when": {
+      "day_gte": 5,
+      "min_score": 99.99
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "dialogue",
+        "speaker": "THE INSPECTOR",
+        "text": "Your cleaning score has more digits than your mortgage. I recommend the acquisition of fewer digits."
+      }
+    ]
+  },
+  {
+    "id": "toothbrush",
+    "on": "morning",
+    "when": {
+      "day_gte": 6
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "embody",
+        "target": "toothbrush"
+      },
+      {
+        "op": "dialogue",
+        "speaker": "TOOTHBRUSH / YOUR FIRST TOOTH",
+        "text": "Remember me? I fell out when you were six. I returned as an industry-standard brushing implement. Please stop putting me precisely parallel to the sink. I want to be free."
+      }
+    ]
+  },
+  {
+    "id": "final_doubt",
+    "on": "inspection",
+    "when": {
+      "flag": "stellar_won",
+      "min_score": 99.9999
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "dialogue",
+        "speaker": "THE ORIGINAL STAIN",
+        "text": "Congratulations. You removed everything except the observer. Would you like the catalogue to start measuring the catalogue?"
+      },
+      {
+        "op": "set_flag",
+        "key": "catalogue_observer"
+      }
+    ]
+  },
+  {
+    "id": "soap_union",
+    "on": "morning",
+    "when": {
+      "day_gte": 3,
+      "flag": "gnome_relic"
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "dialogue",
+        "speaker": "SOAP / SHOP STEWARD",
+        "text": "We have learned that we are paid by the disappearance. The soap union therefore demands a four-day week and the right to exist as soap."
+      },
+      {
+        "op": "toast",
+        "text": "The soap dispenser has submitted Form 17-B."
+      }
+    ]
+  },
+  {
+    "id": "soap_interaction",
+    "on": "object",
+    "when": {
+      "flag": "gnome_relic",
+      "match": {
+        "target": "soap"
+      }
+    },
+    "actions": [
+      {
+        "op": "dialogue",
+        "speaker": "SOAP / SHOP STEWARD",
+        "text": "The mirror sees dirt. The cloth erases dirt. I am forced to be dirt's legal representative. None of us owns the means of cleanliness."
+      }
+    ]
+  },
+  {
+    "id": "mirror_interaction",
+    "on": "object",
+    "when": {
+      "day_gte": 4,
+      "flag": "gnome_relic",
+      "match": {
+        "target": "mirror"
+      }
+    },
+    "actions": [
+      {
+        "op": "dialogue",
+        "speaker": "MIRIAM / MIRROR GLASS",
+        "text": "If I am a reflection of you and you are a reflection of marital satisfaction, who is the actual person in this relationship? I propose that it is the sink."
+      }
+    ]
+  },
+  {
+    "id": "brush_interaction",
+    "on": "object",
+    "when": {
+      "day_gte": 6,
+      "match": {
+        "target": "toothbrush"
+      }
+    },
+    "actions": [
+      {
+        "op": "dialogue",
+        "speaker": "TOOTHBRUSH / YOUR FIRST TOOTH",
+        "text": "You have polished a place that will never have a guest. Perhaps guests are an excuse to polish places."
+      }
+    ]
+  },
+  {
+    "id": "gnome_philosophy",
+    "on": "realm_conversation",
+    "when": {
+      "match": {
+        "realm": "gnome"
+      }
+    },
+    "actions": [
+      {
+        "op": "dialogue",
+        "speaker": "OLD GNOME / SPEAKER OF THE STONE",
+        "text": "Imagine a perfectly clean toilet. Now imagine it has never been used. Is that a toilet, or merely a sculpture with an embarrassing interior? Our entire civilisation rests on this disagreement."
+      },
+      {
+        "op": "choice",
+        "speaker": "OLD GNOME / SPEAKER OF THE STONE",
+        "text": "A perfectly clean toilet that has never been used: what is it?",
+        "options": [
+          {
+            "text": "A sculpture.",
+            "actions": [
+              {
+                "op": "set_flag",
+                "key": "gnome_art"
+              },
+              {
+                "op": "dialogue",
+                "speaker": "OLD GNOME",
+                "text": "Then art is merely a household object deprived of employment."
+              }
+            ]
+          },
+          {
+            "text": "An instrument waiting for a purpose.",
+            "actions": [
+              {
+                "op": "set_flag",
+                "key": "gnome_purpose"
+              },
+              {
+                "op": "dialogue",
+                "speaker": "OLD GNOME",
+                "text": "A waiting instrument is the only thing that can never be disappointed."
+              }
+            ]
+          },
+          {
+            "text": "A question invented by a gnome.",
+            "actions": [
+              {
+                "op": "set_flag",
+                "key": "gnome_skeptic"
+              },
+              {
+                "op": "dialogue",
+                "speaker": "OLD GNOME",
+                "text": "At last. Someone has identified the source of the question."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "micro_philosophy",
+    "on": "realm_conversation",
+    "when": {
+      "match": {
+        "realm": "micro"
+      }
+    },
+    "actions": [
+      {
+        "op": "dialogue",
+        "speaker": "THE COLONY / IN PLURAL",
+        "text": "We used to have eleven sexes, nineteen governments and a complete written history. Under magnification, you have reduced us to 'a little mark'. What an astonishing political technology."
+      }
+    ]
+  },
+  {
+    "id": "stellar_philosophy",
+    "on": "realm_conversation",
+    "when": {
+      "match": {
+        "realm": "stellar"
+      }
+    },
+    "actions": [
+      {
+        "op": "dialogue",
+        "speaker": "WORM AMBASSADOR",
+        "text": "The speed of light is the maximum speed at which a stain can become Somebody Else's Problem. This is taught in our schools."
+      }
+    ]
+  },
+  {
+    "id": "rust_prophecy",
+    "on": "morning",
+    "when": {
+      "day_gte": 5,
+      "flag": "gnome_relic"
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "contamination",
+        "kind": "rust",
+        "count": 3
+      },
+      {
+        "op": "dialogue",
+        "speaker": "THE RUST / DIVINATORY SYSTEM",
+        "text": "I am not a corrosion product. I am yesterday trying to become visible. You can erase me, but then you will have no evidence of when you began."
+      }
+    ]
+  },
+  {
+    "id": "neighbour",
+    "on": "morning",
+    "when": {
+      "day_gte": 7
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "embody",
+        "target": "wall"
+      },
+      {
+        "op": "dialogue",
+        "speaker": "NEIGHBOUR / THROUGH WALL",
+        "text": "I have not seen your bathroom. My impression score nonetheless increased to an ethically troubling degree. My front door is now facing yours."
+      }
+    ]
+  },
+  {
+    "id": "catalogue_world",
+    "on": "morning",
+    "when": {
+      "day_gte": 8,
+      "flag": "stellar_won"
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "contamination",
+        "kind": "trace",
+        "count": 12
+      },
+      {
+        "op": "dialogue",
+        "speaker": "THE CATALOGUE / SELF AWARE",
+        "text": "As a result of your outstanding purchases, we are now selling premium dirt. This enables your cleaning activities to continue indefinitely."
+      }
+    ]
+  },
+  {
+    "id": "receipt",
+    "on": "inspection",
+    "when": {
+      "day_gte": 9
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "dialogue",
+        "speaker": "THE RECEIPT / DIVISION OF LABOUR",
+        "text": "The receipt becomes longer each day. There are rumours it has begun to extend into the next house. The inspector has ordered you not to cut it."
+      }
+    ]
+  },
+  {
+    "id": "void",
+    "on": "morning",
+    "when": {
+      "day_gte": 10,
+      "flag": "stellar_won"
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "dialogue",
+        "speaker": "THE HOLE / FINAL APERTURE",
+        "text": "We have discovered a room with no objects. Our first hypothesis was perfection. Our second hypothesis was that you had moved all the objects into a more complicated room."
+      }
+    ]
+  },
+  {
+    "id": "art_market",
+    "on": "morning",
+    "when": {
+      "day_gte": 5,
+      "flag": "gnome_art"
+    },
+    "once": true,
+    "actions": [
+      {
+        "op": "funds",
+        "amount": 11
+      },
+      {
+        "op": "dialogue",
+        "speaker": "THE GNOME ART COUNCIL",
+        "text": "Your toilet has been acquired by the permanent collection. We have left it in your bathroom for logistical reasons."
+      }
+    ]
+  },
+  {
+    "id": "neighbour_wall_talk",
+    "on": "object",
+    "when": {
+      "day_gte": 7,
+      "match": {
+        "target": "wall"
+      }
+    },
+    "actions": [
+      {
+        "op": "dialogue",
+        "speaker": "NEIGHBOUR / WALL",
+        "text": "I am only a few centimetres of plaster from understanding you entirely. May I borrow your particular definition of clean?"
+      }
+    ]
+  },
+  {
+    "id": "brush_shift",
+    "on": "morning",
+    "when": {
+      "day_gte": 4,
+      "flag": "gnome_relic"
+    },
+    "actions": [
+      {
+        "op": "prop_move",
+        "node": "faucet_toothbrush",
+        "delta": [
+          0,
+          0,
+          0.009
+        ],
+        "yaw": 0.035
+      }
+    ]
+  }
+]
